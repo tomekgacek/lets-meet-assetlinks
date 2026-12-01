@@ -82,10 +82,15 @@ function getMeetingId() {
     // Confirmed date banner
     if (confirmedBannerEl) {
       if (meetingData && meetingData.confirmedDate) {
+        const confirmedDate = LetsMeetDateTime.formatLocaleDate(
+          meetingData.confirmedDate,
+          undefined,
+          i18n.lang
+        );
         confirmedBannerEl.innerHTML = `
           <div class="confirmed-banner">
             <span class="icon">✅</span>
-            <span>${i18n.t("confirmedDate")}: ${meetingData.confirmedDate}</span>
+            <span>${i18n.t("confirmedDate")}: ${confirmedDate}</span>
           </div>
         `;
       } else {
@@ -103,10 +108,12 @@ function getMeetingId() {
       const bestVoters = getVoters(best);
       const bestWeight = bestVoters.yes.length + bestVoters.maybe.length * 0.5;
       if (bestWeight > 0 && !(meetingData && meetingData.confirmedDate)) {
+        const bestDate = LetsMeetDateTime.formatLocaleDate(best.date, undefined, i18n.lang);
+        const bestTime = LetsMeetDateTime.formatLocaleTime(best.time, i18n.lang);
         bestDateBannerEl.innerHTML = `
           <div class="best-date-banner">
             <span class="icon">🏆</span>
-            <span>${i18n.t("bestDate")}: ${best.date || ""}${best.time ? " " + best.time : ""} — 👍 ${bestVoters.yes.length}</span>
+            <span>${i18n.t("bestDate")}: ${bestDate}${bestTime ? " " + bestTime : ""} — 👍 ${bestVoters.yes.length}</span>
           </div>
         `;
       } else {
@@ -161,7 +168,15 @@ function getMeetingId() {
     const commentsList = comments
       .sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt))
       .map(c => {
-        const time = c.createdAt ? new Date(c.createdAt).toLocaleString() : "";
+        const time = c.createdAt
+          ? LetsMeetDateTime.formatLocaleDate(c.createdAt, {
+              year: "numeric",
+              month: "2-digit",
+              day: "2-digit",
+              hour: "2-digit",
+              minute: "2-digit",
+            }, i18n.lang)
+          : "";
         return `
           <div class="comment-item">
             <span class="comment-author">${escapeHtml(c.author || "")}</span>
@@ -210,6 +225,8 @@ function getMeetingId() {
 
     cachedProposals.forEach(p => {
       const voters = getVoters(p);
+      const proposalDate = LetsMeetDateTime.formatLocaleDate(p.date, undefined, i18n.lang);
+      const proposalTime = LetsMeetDateTime.formatLocaleTime(p.time, i18n.lang);
 
       const myVote =
         voters.yes.includes(nickname) ? "yes" :
@@ -221,7 +238,7 @@ function getMeetingId() {
 
       el.innerHTML = `
         <div class="proposal-summary">
-          <div class="proposal-date">📅 ${p.date} ${p.time || ""}</div>
+          <div class="proposal-date">📅 ${proposalDate} ${proposalTime || ""}</div>
           <div class="proposal-votes">
             <span>✅ ${voters.yes.length}</span>
             <span>🤔 ${voters.maybe.length}</span>
